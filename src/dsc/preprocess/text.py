@@ -1,2 +1,6 @@
+from dsc.utils.common import normalizar_texto
+
+
 def normalizar(t: str) -> str:
-    return t.lower().replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
+    """Minúsculas y sin tildes, para comparar respuestas en la evaluación del RAG."""
+    return normalizar_texto(t)
