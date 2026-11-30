@@ -1,0 +1,19 @@
+# Estrategia de compactación del historial (dsc/strategies/compaction.py).
+# Tokens estimados con CharacterEstimatorTokenizer (≈ 4 caracteres por token).
+# token_budget se eligió midiendo el chat de prueba (tabla de tokens por turno de la prueba 4): con 6000 la
+# compactación se ejecutaba 13 veces en 9 turnos y con 10000 no se ejecutaba. Si cambian las Tools, el RAG o el
+# system prompt, vuelvan a medir y usen la sugerencia de la prueba 4.
+token_budget: 7000
+
+herramientas:
+  # Grupos de llamadas a Tools recientes que se conservan completos; los anteriores se resumen.
+  keep_last_tool_call_groups: 2
+
+resumen:
+  target_count: 6
+  threshold: 2
+
+truncacion:
+  # Respaldo: si tras resumir aún se excede el presupuesto, se eliminan grupos antiguos hasta compact_to.
+  # Alrededor del 80 % del presupuesto, para que el turno siguiente no vuelva a superarlo de inmediato.
+  compact_to: 5600

@@ -1,12 +1,13 @@
+"""Chunking por estructura (secciones '## ') con respaldo de subdivisión con solapamiento (Laboratorio 3)."""
+
 import re
+from typing import Any
 
-from dsc.constants.common import PROJECT_ROOT
-from dsc.utils.common import read_yaml
+from dsc.config import cargar_config
 
-chunking_config = read_yaml(PROJECT_ROOT / "config/chunking.yaml")
 
 def dividir_por_secciones(contenido: str) -> list[tuple[str, str]]:
-    # Divide el texto en (nombre_seccion, texto) usando los encabezados '## '.
+    """Divide el texto en (nombre_seccion, texto) usando los encabezados '## '."""
     secciones = []
     partes = re.split(r"^## +", contenido, flags=re.MULTILINE)
 
@@ -24,19 +25,20 @@ def dividir_por_secciones(contenido: str) -> list[tuple[str, str]]:
     return secciones
 
 
-def subdividir_con_solapamiento(
-    texto: str,
-    max_chars: int = chunking_config["max_caracteres"],
-    overlap: int = chunking_config["solapamiento"]) -> list[str]:
-    # Respaldo para secciones largas: agrupa oraciones completas sin superar max_chars
-    # y repite al inicio del siguiente fragmento las últimas oraciones (≈ overlap caracteres).
+def subdividir_con_solapamiento(texto: str, max_chars: int | None = None, overlap: int | None = None) -> list[str]:
+    """Respaldo para secciones largas: agrupa oraciones completas sin superar max_chars y repite al inicio del
+    siguiente fragmento las últimas oraciones (≈ overlap caracteres). Valores por defecto: config/chunking.yaml.
+    """
+    config = cargar_config("chunking")
+    max_chars = config["max_caracteres"] if max_chars is None else max_chars
+    overlap = config["solapamiento"] if overlap is None else overlap
     if len(texto) <= max_chars:
         return [texto]
 
     oraciones = re.split(r"(?<=[.!?])\s+", texto)
     fragmentos, actual = [], []
     for oracion in oraciones:
-        if actual and len(" ".join(actual + [oracion])) > max_chars:
+        if actual and len(" ".join([*actual, oracion])) > max_chars:
             fragmentos.append(" ".join(actual))
             # solapamiento: conservar oraciones finales hasta ~overlap caracteres
             arrastre, largo = [], 0
@@ -52,7 +54,7 @@ def subdividir_con_solapamiento(
     return fragmentos
 
 
-def generar_chunks(documento: dict) -> list[dict]:
+def generar_chunks(documento: dict[str, Any]) -> list[dict[str, Any]]:
     chunks = []
     numero = 0
     for seccion, texto_seccion in dividir_por_secciones(documento["contenido"]):

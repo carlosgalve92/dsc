@@ -5,7 +5,7 @@ import pandas as pd
 from agent_framework import Agent
 
 from dsc.constants.evaluation import FRASES_NEGACION, TEST_MSJ_ALCANCE_AGENT
-from dsc.preprocess.text import normalizar
+from dsc.utils.common import normalizar_texto as normalizar
 
 
 async def valid_agent(
@@ -24,9 +24,10 @@ async def valid_agent(
                     respuesta = resultado.text
                     break
                 except Exception as e:
-                    if intento == (max_intentos - 1):
+                    if intento == max_intentos - 1:
                         respuesta = f"ERROR: {e}"
-                    await asyncio.sleep(30 * (intento + 1))
+                    else:
+                        await asyncio.sleep(30 * (intento + 1))
 
             ls_resultados.append({
                 "categoria": categoria,
