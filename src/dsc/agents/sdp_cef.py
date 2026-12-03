@@ -12,6 +12,11 @@ from agent_framework import (
 
 from dsc.config import cargar_config
 from dsc.prompts.utils import build_prompt_from_template
+from dsc.tools.registro import (
+    RegistroInvocaciones,
+    RegistroToolsMiddleware,
+    registro_invocaciones,
+)
 
 NOMBRE_AGENTE: Final[str] = "BancoCuyDeOroAsesorSdP"
 
@@ -26,9 +31,12 @@ def get_sdp_cef_agent(
     tools: Sequence[FunctionTool] | None = None,
     compaction_strategy: CompactionStrategy | None = None,
     instructions: str | None = None,
+    registro: RegistroInvocaciones = registro_invocaciones,
 ) -> Agent:
     """
     Crea el agente con memoria de corto plazo, compactación y, opcionalmente, Tools.
+
+    Lleva un FunctionMiddleware que anota cada Tool ejecutada (argumentos y resultado) en `registro`.
     """
     return Agent(
         client=client,
@@ -38,4 +46,5 @@ def get_sdp_cef_agent(
         default_options={"store": False},
         context_providers=[InMemoryHistoryProvider("historial", load_messages=True)],
         compaction_strategy=compaction_strategy,
+        middleware=[RegistroToolsMiddleware(registro)],
     )

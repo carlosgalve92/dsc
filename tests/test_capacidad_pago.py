@@ -8,6 +8,7 @@ def test_capacidad_valida():
     assert resultado["cumple"]
     assert resultado["porcentaje_endeudamiento"] == 16.7
     assert "margen_mensual" not in resultado        # sin gastos fijos no se calcula el presupuesto
+    assert "recomendacion" not in resultado
 
 
 def test_capacidad_tipo_invalido():
@@ -21,6 +22,7 @@ def test_ingreso_disponible_bajo_el_minimo():
                                        cuotas_otras_deudas=0, cuota_propuesta=750)
     assert not resultado["cumple"]
     assert resultado["ingreso_disponible"] == 1250
+    assert "plazo mayor u otra solución" in resultado["recomendacion"]   # lo que indica la política
 
 
 def test_limite_de_35_por_ciento_es_inclusivo():

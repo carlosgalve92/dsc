@@ -1,4 +1,7 @@
 path_db: data/out/lab_03/chroma_proyecto
 nombre_coleccion: "soluciones_pago_te3small_estructura_v1"
 top_k: 3
+# Con una lista de varias categorías, fragmentos que se recuperan de cada una (una sola búsqueda cubre
+# una pregunta amplia y el agente no necesita repetirla).
+top_k_por_categoria: 2
 umbral_distancia: null

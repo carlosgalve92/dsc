@@ -46,3 +46,32 @@ FORMATO DE SALIDA:
 EJEMPLO DE REFERENCIA:
 {ejemplo}
 """
+
+PL_JUEZ_PROMPT = """
+ROL:
+Actúa como {rol}.
+
+OBJETIVO:
+{objetivo}
+
+DATOS DE ENTRADA:
+{entrada}
+
+DIMENSIONES:
+{dimensiones}
+
+ESCALA:
+{escala}
+
+RÚBRICA POR DIMENSIÓN:
+{rubrica}
+
+REGLAS DE APLICABILIDAD Y EVIDENCIA:
+{reglas}
+
+RESTRICCIONES:
+{restricciones}
+
+FORMATO DE SALIDA:
+{formato_salida}
+"""

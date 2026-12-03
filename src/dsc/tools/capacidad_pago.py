@@ -5,9 +5,12 @@ from typing import Annotated, Any
 from agent_framework import tool
 from pydantic import Field
 
-from dsc.constants.capacidad_pago import AVISO_VALIDACION, DESCRIPCION
+from dsc.constants.capacidad_pago import (
+    AVISO_VALIDACION,
+    DESCRIPCION,
+    RECOMENDACION_NO_CUMPLE,
+)
 from dsc.dominio.politica import INGRESO_DISPONIBLE_MINIMO, LIMITE_ENDEUDAMIENTO
-from dsc.tools.registro import registro_invocaciones
 from dsc.tools.resultados import resultado_error, resultado_ok
 from dsc.utils.common import a_json, es_numero
 
@@ -60,6 +63,8 @@ def evaluar_capacidad_pago(ingreso_neto: object, tipo_ingreso: object, cuotas_ot
         ingreso_disponible_minimo=INGRESO_DISPONIBLE_MINIMO,
         motivo=" ".join(motivos) or "La cuota propuesta cumple la política de capacidad de pago.",
     )
+    if motivos:
+        resultado["recomendacion"] = RECOMENDACION_NO_CUMPLE
     if gastos_fijos is not None:
         margen = disponible - gastos_fijos
         resultado["gastos_fijos"] = gastos_fijos
@@ -89,5 +94,4 @@ def validar_capacidad_pago(
                   "cuotas_otras_deudas": cuotas_otras_deudas, "cuota_propuesta": cuota_propuesta,
                   "gastos_fijos": gastos_fijos}
     resultado = evaluar_capacidad_pago(**argumentos)
-    registro_invocaciones.registrar("validar_capacidad_pago", argumentos, resultado)
     return a_json(resultado)
