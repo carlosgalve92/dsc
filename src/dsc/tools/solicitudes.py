@@ -23,10 +23,13 @@ from dsc.dominio.politica import (
     TIEMPOS_RESPUESTA,
     TipoIngreso,
 )
-from dsc.repositorios import RepositorioCreditos, RepositorioSolicitudes, SolicitudDuplicadaError
+from dsc.repositorios import (
+    RepositorioCreditos,
+    RepositorioSolicitudes,
+    SolicitudDuplicadaError,
+)
 from dsc.tools.creditos import obtener_credito
 from dsc.tools.elegibilidad import evaluar_elegibilidad_de_credito
-from dsc.tools.registro import registro_invocaciones
 from dsc.tools.resultados import resultado_error, resultado_ok
 from dsc.tools.simulacion import calcular_cuota
 from dsc.utils.common import a_json, normalizar_texto
@@ -131,13 +134,9 @@ def crear_tool_registro_solicitud(repositorio_creditos: RepositorioCreditos,
         documentos_recibidos: Annotated[
             list[str] | None, Field(description="Documentos que el cliente ya tiene listos.")] = None,
     ) -> str:
-        argumentos = {"codigo_credito": codigo_credito, "solucion": solucion,
-                      "confirmado_por_cliente": confirmado_por_cliente, "plazo_meses": plazo_meses,
-                      "meses_gracia": meses_gracia, "documentos_recibidos": documentos_recibidos}
         resultado = crear_solicitud(codigo_credito, solucion, confirmado_por_cliente, plazo_meses, meses_gracia,
                                     documentos_recibidos, repositorio_creditos=repositorio_creditos,
                                     repositorio_solicitudes=repositorio_solicitudes)
-        registro_invocaciones.registrar("registrar_solicitud_solucion", argumentos, resultado)
         return a_json(resultado)
 
     return registrar_solicitud_solucion

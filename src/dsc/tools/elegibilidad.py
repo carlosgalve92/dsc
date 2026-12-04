@@ -20,7 +20,6 @@ from dsc.dominio.politica import (
 )
 from dsc.repositorios.creditos import RepositorioCreditos
 from dsc.tools.creditos import obtener_credito
-from dsc.tools.registro import registro_invocaciones
 from dsc.tools.resultados import resultado_error, resultado_ok
 from dsc.utils.common import a_json, es_entero
 
@@ -190,7 +189,6 @@ def crear_tool_elegibilidad(repositorio: RepositorioCreditos) -> FunctionTool:
         }
         datos = {clave: valor for clave, valor in argumentos.items() if clave != "codigo_credito"}
         resultado = identificar_elegibilidad(codigo_credito, **datos, repositorio=repositorio)
-        registro_invocaciones.registrar("identificar_soluciones_elegibles", argumentos, resultado)
         return a_json(resultado)
 
     return identificar_soluciones_elegibles

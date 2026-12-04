@@ -36,3 +36,9 @@ FRASES_NEGACION = [
     "fuera del alcance", "no aplica", "no puedo", "no incluye", "no se define",
     "no sustenta", "no se sustenta", "no contiene", "no indica",
 ]
+
+# LLM-as-a-Judge (Laboratorio 5)
+DIMENSIONES_JUEZ = ("correctness", "instruction_following", "groundedness", "tool_selection")
+
+# Tool del agente que entrega al modelo los fragmentos del RAG: sus resultados son los retrieved_contexts.
+NOMBRE_TOOL_RAG = "buscar_conocimiento_soluciones_pago"

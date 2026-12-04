@@ -8,11 +8,15 @@ from dsc.tools.capacidad_pago import validar_capacidad_pago
 from dsc.tools.conocimiento import crear_tool_conocimiento
 from dsc.tools.creditos import crear_tool_consulta_credito
 from dsc.tools.elegibilidad import crear_tool_elegibilidad
-from dsc.tools.registro import RegistroInvocaciones, registro_invocaciones
+from dsc.tools.registro import (
+    RegistroInvocaciones,
+    RegistroToolsMiddleware,
+    registro_invocaciones,
+)
 from dsc.tools.simulacion import crear_tool_simulacion
 from dsc.tools.solicitudes import crear_tool_registro_solicitud
 
-__all__ = ["RegistroInvocaciones", "crear_tools", "registro_invocaciones"]
+__all__ = ["RegistroInvocaciones", "RegistroToolsMiddleware", "crear_tools", "registro_invocaciones"]
 
 
 def crear_tools(*, coleccion: Any, cliente_embeddings: Any,
@@ -21,7 +25,7 @@ def crear_tools(*, coleccion: Any, cliente_embeddings: Any,
     """Devuelve las 6 Tools del proyecto, listas para pasarlas al agente.
 
     Las Tools que acceden a datos se crean con sus dependencias; validar_capacidad_pago solo calcula.
-    Todas anotan sus ejecuciones en dsc.tools.registro_invocaciones.
+    Sus ejecuciones las anota RegistroToolsMiddleware (lo agrega get_sdp_cef_agent) en registro_invocaciones.
     """
     return [
         crear_tool_conocimiento(coleccion, cliente_embeddings),

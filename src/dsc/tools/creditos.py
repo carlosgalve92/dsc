@@ -13,7 +13,6 @@ from dsc.constants.creditos import (
 )
 from dsc.dominio.modelos import ConsultaCredito, Credito
 from dsc.repositorios.creditos import RepositorioCreditos
-from dsc.tools.registro import registro_invocaciones
 from dsc.tools.resultados import resultado_error, resultado_ok
 from dsc.utils.common import a_json
 
@@ -63,9 +62,7 @@ def crear_tool_consulta_credito(repositorio: RepositorioCreditos) -> FunctionToo
 
     @tool(name="consultar_credito_cliente", description=DESCRIPCION)
     def consultar_credito_cliente(codigo_credito: DescripcionCodigo) -> str:
-        argumentos = {"codigo_credito": codigo_credito}
         resultado = buscar_credito(codigo_credito, repositorio=repositorio)
-        registro_invocaciones.registrar("consultar_credito_cliente", argumentos, resultado)
         return a_json(resultado)
 
     return consultar_credito_cliente

@@ -13,10 +13,13 @@ from dsc.constants.simulacion import (
     DOS_DECIMALES,
     MENSAJE_FALTAN_DATOS,
 )
-from dsc.dominio.politica import MAX_MESES_GRACIA, MAX_PROPORCION_MONTO_ADICIONAL, PLAZO_MAXIMO_MESES
+from dsc.dominio.politica import (
+    MAX_MESES_GRACIA,
+    MAX_PROPORCION_MONTO_ADICIONAL,
+    PLAZO_MAXIMO_MESES,
+)
 from dsc.repositorios.creditos import RepositorioCreditos
 from dsc.tools.creditos import obtener_credito
-from dsc.tools.registro import registro_invocaciones
 from dsc.tools.resultados import resultado_error, resultado_ok
 from dsc.utils.common import a_json, es_entero, es_numero
 
@@ -117,12 +120,8 @@ def crear_tool_simulacion(repositorio: RepositorioCreditos) -> FunctionTool:
         monto_adicional: Annotated[
             float, Field(description="Monto adicional de refinanciamiento en soles (máx. 20 % del saldo).")] = 0,
     ) -> str:
-        argumentos = {"plazo_meses": plazo_meses, "codigo_credito": codigo_credito, "saldo": saldo,
-                      "tea_porcentaje": tea_porcentaje, "meses_gracia": meses_gracia,
-                      "monto_adicional": monto_adicional}
         resultado = simular(plazo_meses, codigo_credito, saldo, tea_porcentaje, meses_gracia, monto_adicional,
                             repositorio=repositorio)
-        registro_invocaciones.registrar("simular_cuota", argumentos, resultado)
         return a_json(resultado)
 
     return simular_cuota
