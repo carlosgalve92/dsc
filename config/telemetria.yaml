@@ -1,0 +1,9 @@
+# Monitoreo del agente con OpenTelemetry y Application Insights (Laboratorio 6).
+# Identificador del equipo: distingue nuestras trazas en el Application Insights compartido (course.team).
+team_id: GRUPO_08
+# Nombre del tracer de los spans propios: agent.execution, tool.<nombre> y rag.retrieval.
+tracer: agent-monitoring
+# Recortes de texto en la telemetría para evitar atributos demasiado grandes. El texto completo se conserva
+# en el agente y en el RAG: solo se recorta lo que se envía a Application Insights.
+max_caracteres_chunk: 600
+max_caracteres_texto: 1200

@@ -7,6 +7,7 @@ from chromadb import Collection
 
 from dsc.config import cargar_config
 from dsc.constants.common import PROJECT_ROOT
+from dsc.constants.telemetria import ESPACIO_DISTANCIA
 
 
 def abrir_coleccion(config: dict[str, Any] | None = None) -> Collection:
@@ -19,5 +20,5 @@ def abrir_coleccion(config: dict[str, Any] | None = None) -> Collection:
     return cliente.get_or_create_collection(
         name=config["nombre_coleccion"],
         embedding_function=None,
-        configuration={"hnsw": {"space": "cosine"}},
+        configuration={"hnsw": {"space": ESPACIO_DISTANCIA}},
     )

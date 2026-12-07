@@ -12,6 +12,7 @@ from typing import Any
 from dotenv import load_dotenv
 
 from dsc.constants.common import RUTA_CONFIG, RUTA_ENV
+from dsc.constants.telemetria import VARIABLES_INSIGHTS
 from dsc.utils.common import read_yaml
 
 
@@ -50,3 +51,22 @@ def leer_configuracion_azure() -> ConfiguracionAzure:
         deployment_llm=os.environ["FOUNDRY_MODEL_DEPLOYMENT"],
         deployment_embeddings=os.environ["FOUNDRY_EMBEDDING_DEPLOYMENT"],
     )
+
+
+@dataclass(frozen=True)
+class ConfiguracionInsights:
+    """Recurso compartido de Application Insights del curso. Son identificadores, no secretos: la conexión
+    se autentica con la identidad de Azure (DefaultAzureCredential)."""
+
+    subscription_id: str
+    resource_group: str
+    app_name: str
+
+
+def leer_configuracion_insights() -> ConfiguracionInsights:
+    """Carga el .env del proyecto y lee las variables INSIGHTS_* del recurso de Application Insights."""
+    load_dotenv(RUTA_ENV)
+    faltantes = [v for v in VARIABLES_INSIGHTS if not os.environ.get(v)]
+    if faltantes:
+        raise KeyError(f"Faltan variables de entorno en {RUTA_ENV}: {', '.join(faltantes)}.")
+    return ConfiguracionInsights(*(os.environ[v] for v in VARIABLES_INSIGHTS))

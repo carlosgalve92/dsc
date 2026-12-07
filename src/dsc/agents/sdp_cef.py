@@ -1,7 +1,7 @@
 """Agente asesor de soluciones de pago de Banco Cuy de Oro (el mismo de los Laboratorios 2, 3 y 4)."""
 
 from collections.abc import Sequence
-from typing import Any, Final
+from typing import Any
 
 from agent_framework import (
     Agent,
@@ -11,6 +11,8 @@ from agent_framework import (
 )
 
 from dsc.config import cargar_config
+from dsc.constants.agente import ID_AGENTE, NOMBRE_AGENTE
+from dsc.observability.tools import TrazasToolsMiddleware
 from dsc.prompts.utils import build_prompt_from_template
 from dsc.tools.registro import (
     RegistroInvocaciones,
@@ -18,7 +20,7 @@ from dsc.tools.registro import (
     registro_invocaciones,
 )
 
-NOMBRE_AGENTE: Final[str] = "BancoCuyDeOroAsesorSdP"
+__all__ = ["NOMBRE_AGENTE", "construir_system_prompt", "get_sdp_cef_agent"]
 
 
 def construir_system_prompt() -> str:
@@ -36,15 +38,17 @@ def get_sdp_cef_agent(
     """
     Crea el agente con memoria de corto plazo, compactación y, opcionalmente, Tools.
 
-    Lleva un FunctionMiddleware que anota cada Tool ejecutada (argumentos y resultado) en `registro`.
+    Lleva dos FunctionMiddleware: TrazasToolsMiddleware crea un span tool.<nombre> por cada Tool ejecutada
+    (Laboratorio 6) y RegistroToolsMiddleware anota sus argumentos y su resultado en `registro`.
     """
     return Agent(
         client=client,
+        id=ID_AGENTE,
         name=NOMBRE_AGENTE,
         instructions=instructions or construir_system_prompt(),
         tools=list(tools or []),
         default_options={"store": False},
         context_providers=[InMemoryHistoryProvider("historial", load_messages=True)],
         compaction_strategy=compaction_strategy,
-        middleware=[RegistroToolsMiddleware(registro)],
+        middleware=[TrazasToolsMiddleware(), RegistroToolsMiddleware(registro)],
     )

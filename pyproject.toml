@@ -15,8 +15,11 @@ dependencies = [
     "azure-ai-contentsafety==1.0.0",
     "azure-ai-documentintelligence==1.0.2",
     "azure-identity>=1.27.0",
+    "azure-mgmt-applicationinsights>=4.1.0",
     "azure-search-documents==12.1.0b2",
     "chromadb>=1.0",
+    "microsoft-opentelemetry>=1.6.0",
+    "opentelemetry-sdk>=1.45.1",
     "pandas>=3.1.1",
     "pydantic>=2.14.3",
     "python-dotenv==1.2.4",
@@ -36,6 +39,7 @@ dev = [
     "commitizen>=4.19.3",
     "jupyter>=1.1.1",
     "pre-commit>=4.7.0",
+    "pytest>=9.0",
     "ruff>=0.17.4",
 ]
 
