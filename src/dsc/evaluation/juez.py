@@ -1,6 +1,6 @@
 """LLM-as-a-Judge: Golden Dataset, paquete que recibe el juez y lectura de su evaluación.
 
-El juez es un segundo Agent, separado del asesor: no es una Tool del agente principal. Recibe el Ground Truth
+El juez es un segundo Agent, separado del copiloto: no es una Tool del agente principal. Recibe el Ground Truth
 (lo esperado) y la ejecución real (lo ocurrido) como JSON y devuelve una puntuación de 0 a 4, o null, por
 cada una de las cuatro dimensiones.
 """

@@ -3,7 +3,8 @@ from typing import Final
 MENSAJE_CODIGO_FALTANTE: Final[str] = "Indica el código del crédito, por ejemplo CEF-0001."
 MENSAJE_FORMATO_INVALIDO: Final[str] = "Formato inválido: '{valor}'. El código debe tener el formato CEF-0000."
 MENSAJE_NO_ENCONTRADO: Final[str] = (
-    "No existe el crédito {codigo} en el sistema. No supongas ningún dato: pide al cliente que verifique el código."
+    "No existe el crédito {codigo} en el sistema. No supongas ningún dato: indica que el código no existe y "
+    "que debe verificarse con el cliente."
 )
 
 DESCRIPCION: Final[str] = (

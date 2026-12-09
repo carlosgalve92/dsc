@@ -1,0 +1,24 @@
+# Human in the loop: aprobación humana antes de ejecutar Tools con efecto real (dsc/hitl).
+# Con activa: false el agente se comporta igual que en los laboratorios 5 y 6.
+activa: false
+
+# Quién confirma. Según los lineamientos del proyecto, el usuario del copiloto es el especialista de negocio
+# (asesor): él revisa los datos exactos de la solicitud y confirma el registro. Se registra en las trazas
+# (hitl.approver).
+aprobador: asesor
+
+# Tools que necesitan aprobación. Solo registrar_solicitud_solucion tiene efecto real (crea una solicitud);
+# las demás solo consultan o calculan.
+tools:
+  - registrar_solicitud_solucion
+
+# Aprobación automática, sin preguntar a una persona, cuando se cumplen TODAS las condiciones. Solo aprueba:
+# si no se cumplen, decide una persona. Desactivada por defecto.
+aprobacion_automatica:
+  activa: false
+  # Soluciones de menor riesgo, que mantienen el crédito y su TEA.
+  soluciones:
+    - cambio de fecha de pago
+    - reprogramación
+  # Plazo máximo de la nueva cuota. null: sin límite.
+  plazo_maximo_meses: 36

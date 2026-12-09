@@ -102,7 +102,7 @@ def evaluar_elegibilidad(
     resultado = resultado_ok(soluciones_permitidas=permitidas, soluciones_descartadas=descartadas)
     if not permitidas:
         resultado["derivacion"] = (
-            f"No hay soluciones disponibles desde este canal: derivar a un asesor humano por {CANAL_ASESOR_HUMANO}."
+            f"No hay soluciones disponibles para este crédito: derivar el caso a atención especializada por {CANAL_ASESOR_HUMANO}."
         )
     return resultado
 

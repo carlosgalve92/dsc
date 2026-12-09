@@ -93,7 +93,7 @@ class SesionDePrueba:
         self.compactacion.turno = len(self.turnos) + 1
         inicio_tools, inicio_compactacion = len(self.registro), len(self.compactacion.ejecuciones)
         if self.mostrar:
-            print(f"\n{'=' * 100}\n[Turno {self.compactacion.turno}] {prueba}\n👤 Cliente: {mensaje}\n")
+            print(f"\n{'=' * 100}\n[Turno {self.compactacion.turno}] {prueba}\n👤 Especialista: {mensaje}\n")
 
         respuesta = texto_respuesta(await self.agente.run(mensaje, session=self.sesion))
 
