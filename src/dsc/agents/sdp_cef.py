@@ -1,4 +1,8 @@
-"""Agente asesor de soluciones de pago de Banco Cuy de Oro (el mismo de los Laboratorios 2, 3 y 4)."""
+"""Copiloto de soluciones de pago de Banco Cuy de Oro para especialistas de negocio (Laboratorios 2 a 6).
+
+El usuario es el especialista de negocio que atiende al cliente (lineamientos del proyecto, 3.1). El rol, las
+reglas y el formato están en config/system_prompt.yaml.
+"""
 
 from collections.abc import Sequence
 from typing import Any

@@ -12,16 +12,23 @@ from dsc.constants.simulacion import (
     DESCRIPCION,
     DOS_DECIMALES,
     MENSAJE_FALTAN_DATOS,
+    MENSAJE_REFINANCIAMIENTO_PLAZO,
+    MENSAJE_REPROGRAMACION_EXCEDE,
+    MENSAJE_REPROGRAMACION_SIN_AMPLIAR,
 )
+from dsc.dominio.modelos import Credito
 from dsc.dominio.politica import (
+    MAX_AMPLIACION_REPROGRAMACION,
     MAX_MESES_GRACIA,
     MAX_PROPORCION_MONTO_ADICIONAL,
     PLAZO_MAXIMO_MESES,
+    PLAZO_MAXIMO_REFINANCIAMIENTO,
+    PLAZO_MINIMO_REFINANCIAMIENTO,
 )
 from dsc.repositorios.creditos import RepositorioCreditos
 from dsc.tools.creditos import obtener_credito
 from dsc.tools.resultados import resultado_error, resultado_ok
-from dsc.utils.common import a_json, es_entero, es_numero
+from dsc.utils.common import a_json, es_entero, es_numero, normalizar_texto
 
 
 def _validar(saldo: object, tea_porcentaje: object, plazo_meses: object,
@@ -45,6 +52,35 @@ def _validar(saldo: object, tea_porcentaje: object, plazo_meses: object,
     if monto_adicional > MAX_PROPORCION_MONTO_ADICIONAL * saldo:
         return ["El monto adicional del refinanciamiento no puede superar el 20 % del saldo a refinanciar."]
     return []
+
+
+def plazo_maximo_reprogramacion(cuotas_pagadas: int, cuotas_pendientes: int) -> int:
+    """Cuotas nuevas máximas de una reprogramación (doc_001 › 1): ampliación de 24 meses y plazo total de 72."""
+    return min(cuotas_pendientes + MAX_AMPLIACION_REPROGRAMACION, PLAZO_MAXIMO_MESES - cuotas_pagadas)
+
+
+def validar_plazo_solucion(solucion: object, plazo_meses: object, credito: Credito | None) -> str | None:
+    """Comprueba el plazo según la solución. Devuelve el mensaje de error o None si el plazo es válido.
+
+    Solo valida la reprogramación (necesita las cuotas del crédito) y el refinanciamiento; para las demás
+    soluciones, o si no se indica, vale el plazo total máximo de la política que ya comprueba _validar.
+    """
+    if not isinstance(solucion, str) or not es_entero(plazo_meses):
+        return None
+    tipo = normalizar_texto(solucion)
+    if tipo == "reprogramacion" and credito is not None:
+        if plazo_meses <= credito.cuotas_pendientes:
+            return MENSAJE_REPROGRAMACION_SIN_AMPLIAR.format(pendientes=credito.cuotas_pendientes)
+        maximo = plazo_maximo_reprogramacion(credito.cuotas_pagadas, credito.cuotas_pendientes)
+        if plazo_meses > maximo:
+            return MENSAJE_REPROGRAMACION_EXCEDE.format(
+                ampliacion=MAX_AMPLIACION_REPROGRAMACION, plazo_total=PLAZO_MAXIMO_MESES,
+                pagadas=credito.cuotas_pagadas, pendientes=credito.cuotas_pendientes, maximo=maximo)
+    if tipo == "refinanciamiento" and not (
+            PLAZO_MINIMO_REFINANCIAMIENTO <= plazo_meses <= PLAZO_MAXIMO_REFINANCIAMIENTO):
+        return MENSAJE_REFINANCIAMIENTO_PLAZO.format(minimo=PLAZO_MINIMO_REFINANCIAMIENTO,
+                                                     maximo=PLAZO_MAXIMO_REFINANCIAMIENTO)
+    return None
 
 
 def _redondear(valor: Decimal) -> float:
@@ -88,20 +124,28 @@ def simular(
     tea_porcentaje: object = None,
     meses_gracia: object = 0,
     monto_adicional: object = 0,
+    solucion: object = None,
     *,
     repositorio: RepositorioCreditos,
 ) -> dict[str, Any]:
-    """Lógica de simular_cuota: con código de crédito, el saldo y la TEA se leen de la base."""
+    """Lógica de simular_cuota: con código de crédito, el saldo y la TEA se leen de la base.
+
+    Si se indica la solución, se comprueba además el plazo que permite la política para ella.
+    """
     if id_credito_sintetico is not None:
         credito, error = obtener_credito(id_credito_sintetico, repositorio=repositorio)
         if credito is None:
             return resultado_error(error)
+        if (error_plazo := validar_plazo_solucion(solucion, plazo_meses, credito)) is not None:
+            return resultado_error(error_plazo)
         resultado = calcular_cuota(credito.saldo_capital, credito.tea_porcentaje, plazo_meses,
                                    meses_gracia, monto_adicional)
         return {**resultado, "codigo_credito": credito.id_credito_sintetico} if resultado["ok"] else resultado
 
     if saldo is None or tea_porcentaje is None:
         return resultado_error(MENSAJE_FALTAN_DATOS)
+    if (error_plazo := validar_plazo_solucion(solucion, plazo_meses, None)) is not None:
+        return resultado_error(error_plazo)
     return calcular_cuota(saldo, tea_porcentaje, plazo_meses, meses_gracia, monto_adicional)
 
 
@@ -119,9 +163,12 @@ def crear_tool_simulacion(repositorio: RepositorioCreditos) -> FunctionTool:
         meses_gracia: Annotated[int, Field(description=f"Meses de periodo de gracia (0 a {MAX_MESES_GRACIA}).")] = 0,
         monto_adicional: Annotated[
             float, Field(description="Monto adicional de refinanciamiento en soles (máx. 20 % del saldo).")] = 0,
+        solucion: Annotated[
+            str | None, Field(description="Solución que se simula, p. ej. reprogramación o refinanciamiento: "
+                                          "comprueba su plazo permitido.")] = None,
     ) -> str:
         resultado = simular(plazo_meses, codigo_credito, saldo, tea_porcentaje, meses_gracia, monto_adicional,
-                            repositorio=repositorio)
+                            solucion, repositorio=repositorio)
         return a_json(resultado)
 
     return simular_cuota

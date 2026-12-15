@@ -98,3 +98,15 @@ def test_plazo_invalido_no_registra(registrar, repositorio_solicitudes):
 def test_documentos_se_reconocen_sin_tildes(registrar):
     resultado = registrar("CEF-0002", "reprogramación", True, documentos_recibidos=["dni VIGENTE", "Solicitud firmada"])
     assert resultado["documentos_pendientes"] == ["3 últimas boletas de pago"]
+
+
+def test_reprogramacion_con_plazo_no_permitido_no_registra(registrar, repositorio_solicitudes):
+    # CEF-0001: 22 cuotas pendientes + 24 de ampliación máxima = 46.
+    resultado = registrar("CEF-0001", "reprogramación", True, plazo_meses=60)
+    assert not resultado["ok"] and "46 cuotas" in resultado["errores"][0]
+    assert repositorio_solicitudes.listar() == []
+
+
+def test_reprogramacion_en_el_plazo_maximo_se_registra(registrar):
+    resultado = registrar("CEF-0001", "reprogramación", True, plazo_meses=46)
+    assert resultado["ok"] and resultado["cuota_mensual_estimada"] == pytest.approx(341.13)

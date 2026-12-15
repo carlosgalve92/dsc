@@ -22,7 +22,6 @@ from agent_framework import (
     tool,
 )
 from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.trace import StatusCode
 
 from dsc import config
@@ -37,23 +36,6 @@ from dsc.rag.search import recuperar_fragmentos
 from dsc.tools import conocimiento
 from dsc.tools.creditos import crear_tool_consulta_credito
 from dsc.tools.registro import RegistroInvocaciones
-
-_MEMORIA = SpansEnMemoria()
-
-
-@pytest.fixture(scope="session", autouse=True)
-def proveedor_de_trazas():
-    """OpenTelemetry solo admite un TracerProvider por proceso: se configura una vez para todos los tests."""
-    proveedor = TracerProvider()
-    proveedor.add_span_processor(_MEMORIA.procesador)
-    trace.set_tracer_provider(proveedor)
-    return proveedor
-
-
-@pytest.fixture
-def memoria() -> SpansEnMemoria:
-    _MEMORIA.limpiar()
-    return _MEMORIA
 
 
 def desciende_de(memoria, span, ancestro) -> bool:

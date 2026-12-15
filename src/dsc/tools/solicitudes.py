@@ -31,7 +31,7 @@ from dsc.repositorios import (
 from dsc.tools.creditos import obtener_credito
 from dsc.tools.elegibilidad import evaluar_elegibilidad_de_credito
 from dsc.tools.resultados import resultado_error, resultado_ok
-from dsc.tools.simulacion import calcular_cuota
+from dsc.tools.simulacion import calcular_cuota, validar_plazo_solucion
 from dsc.utils.common import a_json, normalizar_texto
 
 # Clave sin tildes ni mayúsculas → nombre oficial con tildes, tal como aparece en la política.
@@ -87,6 +87,9 @@ def crear_solicitud(
 
     cuota = None
     if plazo_meses is not None:
+        # El mismo control de plazos que simular_cuota: no se registra un plazo que la política no permite.
+        if (error_plazo := validar_plazo_solucion(solucion_norm, plazo_meses, credito)) is not None:
+            return resultado_error(error_plazo)
         simulacion = calcular_cuota(credito.saldo_capital, credito.tea_porcentaje, plazo_meses, meses_gracia)
         if not simulacion["ok"]:
             return simulacion

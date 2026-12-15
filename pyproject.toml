@@ -24,6 +24,7 @@ dependencies = [
     "pydantic>=2.14.3",
     "python-dotenv==1.2.4",
     "pyyaml>=6.0.3",
+    "streamlit>=1.68.0",
 ]
 
 [tool.uv.build-backend]

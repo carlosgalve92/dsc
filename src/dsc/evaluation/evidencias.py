@@ -15,6 +15,7 @@ from agent_framework import Agent
 from dsc.constants.evaluation import DIMENSIONES_JUEZ, NOMBRE_TOOL_RAG
 from dsc.evaluation.chat import texto_respuesta
 from dsc.evaluation.juez import construir_paquete, evaluar_caso, validar_golden_dataset
+from dsc.hitl.aprobacion import Decisor, run_con_aprobacion
 from dsc.tools.registro import RegistroInvocaciones, registro_invocaciones
 
 
@@ -47,13 +48,17 @@ def llamadas_tools(invocaciones: Sequence[Mapping[str, Any]]) -> list[dict[str, 
 
 
 async def ejecutar_caso(agente: Agent, pregunta: str,
-                        registro: RegistroInvocaciones = registro_invocaciones) -> dict[str, Any]:
+                        registro: RegistroInvocaciones = registro_invocaciones, *,
+                        decidir: Decisor | None = None) -> dict[str, Any]:
     """Envía la pregunta al agente en una sesión nueva y devuelve su respuesta con las evidencias.
 
     El agente recibe solo la pregunta: nunca la respuesta esperada.
+    decidir: aprobador de las Tools que requieren aprobación humana (dsc.hitl). Solo interviene si la política
+    de aprobación está activa; en una evaluación debe declararse cuál se usa (por ejemplo, aprobar_siempre).
     """
     inicio = len(registro)
-    respuesta = await agente.run(pregunta, session=agente.create_session())
+    respuesta = (await run_con_aprobacion(agente, pregunta, sesion=agente.create_session(),
+                                          decidir=decidir)).respuesta
     invocaciones = registro.invocaciones_desde(inicio)
     return {
         "actual_answer": texto_respuesta(respuesta),
@@ -79,12 +84,14 @@ async def evaluar_golden_dataset(
     agente: Agent, juez: Agent, golden_dataset: Sequence[Mapping[str, Any]],
     registro: RegistroInvocaciones = registro_invocaciones, *,
     antes_de_cada_caso: Callable[[], None] | None = None, mostrar: bool = True,
+    decidir: Decisor | None = None,
 ) -> list[dict[str, Any]]:
     """Ejecuta y evalúa los casos uno tras otro (nunca en paralelo).
 
     Si el agente o el juez fallan en un caso, ese caso queda con su error y los demás continúan; las evidencias
     que no se pudieron capturar quedan en None.
     antes_de_cada_caso: deja los datos en su estado inicial (por ejemplo, vaciar las solicitudes registradas).
+    decidir: aprobador de las Tools con aprobación humana, si la política está activa (ver ejecutar_caso).
     Cada resultado guarda también el ground_truth con el que se evaluó (el mismo que recibe el juez), para que
     el registro se pueda auditar aunque después cambie el Golden Dataset.
     """
@@ -95,7 +102,7 @@ async def evaluar_golden_dataset(
         ejecucion: dict[str, Any] = {"actual_answer": None, "retrieved_contexts": None, "tool_calls": None}
         evaluacion, error = None, None
         try:
-            ejecucion = await ejecutar_caso(agente, caso.query, registro)
+            ejecucion = await ejecutar_caso(agente, caso.query, registro, decidir=decidir)
             evaluacion = await evaluar_caso(juez, caso, ejecucion)
         except Exception as e:  # un caso fallido no debe detener la evaluación de los demás
             etapa = "juez" if ejecucion["actual_answer"] is not None else "agente"

@@ -25,7 +25,10 @@ EDAD_MINIMA: Final[int] = 18
 EDAD_MAXIMA_SOLICITUD: Final[int] = 75
 
 # --- Simulación (doc_001) ---
-PLAZO_MAXIMO_MESES: Final[int] = 72
+PLAZO_MAXIMO_MESES: Final[int] = 72          # plazo total del crédito (pagadas + nuevas), doc_001 › 1
+MAX_AMPLIACION_REPROGRAMACION: Final[int] = 24   # meses que se pueden añadir a las cuotas pendientes, doc_001 › 1
+PLAZO_MINIMO_REFINANCIAMIENTO: Final[int] = 12   # doc_001 › 3
+PLAZO_MAXIMO_REFINANCIAMIENTO: Final[int] = 60   # doc_001 › 3
 MAX_MESES_GRACIA: Final[int] = 3
 MAX_PROPORCION_MONTO_ADICIONAL: Final[float] = 0.20
 
